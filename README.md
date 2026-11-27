@@ -13,6 +13,7 @@ A self-contained design tool for flyback power supplies. Enter the input voltage
   - Primary switch and secondary diode currents (independent vertical scales)
   - MOSFET drain-source voltage with Vin reference
   - Primary and secondary winding voltages
+- **Air-gap sizing**: uses the primary magnetizing inductance and calculated peak primary current, plus maximum flux density and gap length, to report gap energy, core area, and the required primary turns.
 - **Input validation** with clear error messages; results update live as you edit.
 
 ## Quick start
@@ -41,6 +42,17 @@ L(proposal)     = Vin,avg² / [8 · (Vout + Vf) · Iout · f]
 ```
 
 DCM operating point uses `peakPrimary = sqrt(2 · (Vout + Vf) · Iout / (L · f))`.
+
+### Air-gap sizing
+
+The sizing panel uses the primary magnetizing inductance from **Design inputs**, the calculated peak primary current, and the entered maximum flux density and gap length. Enter the gap length in millimetres (0.05–0.5 mm); the calculation converts it to metres internally. It reports the gap energy in mJ, required core area in mm², and primary turns rounded up to a whole turn.
+
+```
+Egap = Lmag · Ipk² / 2
+Ag   = 2 · μ0 · Egap / (Lg · Bmax²)
+Np   = ceil(sqrt(Lmag · Lg / (μ0 · Ag)))
+μ0   = 4π · 10⁻⁷ H/m
+```
 
 ### Assumptions
 
