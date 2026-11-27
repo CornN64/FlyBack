@@ -515,13 +515,21 @@
                   refX="10" refY="6" orient="auto">
             <path d="M0 0 L12 6 L0 12 Z" fill="#2455ed"/>
           </marker>
+          <marker id="fc-yell" markerWidth="12" markerHeight="12"
+                  refX="10" refY="6" orient="auto">
+            <path d="M0 0 L12 6 L0 12 Z" fill="#e0e000"/>
+          </marker>
           <marker id="fc-gray" markerWidth="12" markerHeight="12"
                   refX="10" refY="6" orient="auto">
             <path d="M0 0 L12 6 L0 12 Z" fill="#777"/>
           </marker>
+          <marker id="fc-teal" markerWidth="12" markerHeight="12"
+                  refX="10" refY="6" orient="auto">
+            <path d="M0 0 L12 6 L0 12 Z" fill="#00e0e0"/>
+          </marker>
           <marker id="fc-red" markerWidth="12" markerHeight="12"
                   refX="10" refY="6" orient="auto">
-            <path d="M0 0 L12 6 L0 12 Z" fill="#c63737"/>
+            <path d="M0 0 L12 6 L0 12 Z" fill="#e03737"/>
           </marker>
           <style>
             .fc-wire, .fc-component {
@@ -636,11 +644,11 @@
         </g>
 
         <g fill="none" stroke-width="4.5">
-          <path d="M75 405 V240" stroke="#2455ed" marker-end="url(#fc-blue)"/>
+          <path d="M75 405 V240" stroke="#e0e000" marker-end="url(#fc-yell)"/>
           <path d="M430 355 V230" stroke="#2455ed" marker-end="url(#fc-blue)"/>
-          <path d="M735 355 V230" stroke="#777" marker-end="url(#fc-gray)"/>
+          <path d="M735 355 V230" stroke="#00e0e0" marker-end="url(#fc-teal)"/>
           <path d="M1140 405 V240" stroke="#777" marker-end="url(#fc-gray)"/>
-          <path d="M610 510 V425" stroke="#c63737" marker-end="url(#fc-red)"/>
+          <path d="M610 510 V425" stroke="#e03737" marker-end="url(#fc-red)"/>
         </g>
 
         <g>
@@ -730,8 +738,8 @@
             <p class="chart-subtitle">Primary and secondary currents</p>
             <canvas id="current-chart" aria-label="Primary and secondary current waveforms"></canvas>
             <div class="legend">
-              <span class="legend-item"><i class="legend-line" style="--legend-color:#2563eb"></i>Primary switch current</span>
-              <span class="legend-item"><i class="legend-line" style="--legend-color:#0e9f6e"></i>Secondary diode current</span>
+              <span class="legend-item"><i class="legend-line" style="--legend-color:#159447"></i>Primary switch current</span>
+              <span class="legend-item"><i class="legend-line" style="--legend-color:#d000c7"></i>Secondary diode current</span>
             </div>
           </article>
           <article class="chart-card">
@@ -739,8 +747,8 @@
             <p class="chart-subtitle">Ideal switch; no leakage-inductance spikes</p>
             <canvas id="switch-chart" aria-label="MOSFET drain-source voltage waveform"></canvas>
             <div class="legend">
-              <span class="legend-item"><i class="legend-line" style="--legend-color:#e87926"></i>Vds</span>
-              <span class="legend-item"><i class="legend-line" style="--legend-color:#9aa8bb"></i>Vin reference</span>
+              <span class="legend-item"><i class="legend-line" style="--legend-color:#e03737"></i>Vds</span>
+              <span class="legend-item"><i class="legend-line" style="--legend-color:#e0e000"></i>Vin reference</span>
             </div>
           </article>
           <article class="chart-card wide">
@@ -748,9 +756,9 @@
             <p class="chart-subtitle">Primary and secondary winding voltages use independent vertical scales</p>
             <canvas id="winding-chart" aria-label="Primary and secondary winding voltage waveforms"></canvas>
             <div class="legend">
-              <span class="legend-item"><i class="legend-line" style="--legend-color:#2563eb"></i>Primary winding voltage</span>
-              <span class="legend-item"><i class="legend-line" style="--legend-color:#8b5cf6"></i>Secondary winding voltage</span>
-              <span class="legend-item"><i class="legend-line" style="--legend-color:#9aa8bb"></i>Zero reference</span>
+              <span class="legend-item"><i class="legend-line" style="--legend-color:#2455ed"></i>Primary winding voltage</span>
+              <span class="legend-item"><i class="legend-line" style="--legend-color:#00e0e0"></i>Secondary winding voltage</span>
+              <span class="legend-item"><i class="legend-line" style="--legend-color:#777"></i>Zero reference</span>
             </div>
           </article>
         </div>
@@ -1075,16 +1083,16 @@
           updateSummary(model);
           const waveforms = makeWaveforms(model);
           drawChart(document.getElementById("current-chart"), [
-            { data: waveforms.primaryCurrent, color: "#2563eb" },
-            { data: waveforms.secondaryCurrent, color: "#0e9f6e", scale: "right" }
+            { data: waveforms.primaryCurrent, color: "#159447" },
+            { data: waveforms.secondaryCurrent, color: "#d000c7", scale: "right" }
           ], "Current (A)", { min: 0, leftLabel: "Primary (A)", rightLabel: "Secondary (A)" });
           drawChart(document.getElementById("switch-chart"), [
-            { data: waveforms.switchVoltage, color: "#e87926" },
-            { data: waveforms.vinReference, color: "#9aa8bb" }
+            { data: waveforms.switchVoltage, color: "#e03737" },
+            { data: waveforms.vinReference, color: "#e0e000" }
           ], "Voltage (V)", { min: 0 });
           drawChart(document.getElementById("winding-chart"), [
-            { data: waveforms.primaryVoltage, color: "#2563eb" },
-            { data: waveforms.secondaryVoltage, color: "#8b5cf6", scale: "right" }
+            { data: waveforms.primaryVoltage, color: "#2455ed" },
+            { data: waveforms.secondaryVoltage, color: "#00e0e0", scale: "right" }
           ], "Winding voltage (V)", { leftLabel: "Primary (V)", rightLabel: "Secondary (V)" });
         } catch (error) {
           formError.textContent = error.message;
