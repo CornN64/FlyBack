@@ -431,6 +431,19 @@
       padding: 17px 19px;
     }
 
+    .airgap-sizing {
+      margin-top: 15px;
+      padding: 17px 19px;
+    }
+
+    .airgap-sizing h3 { margin: 0 0 9px; font-size: 14px; }
+
+    .airgap-inputs {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px 10px;
+    }
+
     .equations h3 { margin: 0 0 9px; font-size: 14px; }
 
     .equation-list {
@@ -474,6 +487,7 @@
       .chart-grid { grid-template-columns: 1fr; }
       .chart-card.wide { grid-column: auto; }
       .equation-list { grid-template-columns: 1fr; }
+      .airgap-inputs { grid-template-columns: 1fr; }
       .stat { padding: 11px; }
       .stat-value { font-size: 16px; }
       canvas, .chart-card.wide canvas { height: 190px; }
@@ -763,6 +777,23 @@
           </article>
         </div>
 
+        <section class="panel airgap-sizing" aria-labelledby="airgap-heading">
+          <h3 id="airgap-heading">Magnetic air-gap sizing</h3>
+          <p class="chart-subtitle">Uses the primary magnetizing inductance from Design inputs and calculated peak primary current, together with Bmax and gap length, to calculate gap Area.</p>
+          <div class="airgap-inputs">
+            <div class="field">
+              <label for="airgap-bmax">Bmax flux density</label>
+              <div class="field-unit"><input id="airgap-bmax" type="number" step="any" min="0" value="0.25"><span>T</span></div>
+            </div>
+            <div class="field">
+              <label for="airgap-lg">Gap length, Lg</label>
+              <div class="field-unit"><input id="airgap-lg" type="number" step="any" min="0.05" max="0.5" value="0.3"><span>mm</span></div>
+            </div>
+          </div>
+          <p id="airgap-error" class="form-error" role="alert"></p>
+          <div id="airgap-stats" class="stats" aria-live="polite"></div>
+        </section>
+
         <section class="panel equations">
           <h3>Calculation model</h3>
           <div class="equation-list">
@@ -790,6 +821,11 @@
         inductance: document.getElementById("inductance"),
         ratio: document.getElementById("ratio")
       };
+      const airgapFields = {
+        bmax: document.getElementById("airgap-bmax"),
+        lg: document.getElementById("airgap-lg")
+      };
+      const mu0 = 4 * Math.PI * 1e-7;
       const proposeL = document.getElementById("propose-l");
       const proposeRatio = document.getElementById("propose-ratio");
       const formError = document.getElementById("form-error");
@@ -925,6 +961,39 @@
         modePill.classList.remove("invalid");
         document.getElementById("result-caption").textContent =
           `Waveforms over one switching period at Vin = ${format(model.vin)} V · f = ${format(model.frequency)} kHz`;
+      }
+
+      function updateAirgapSizing(model) {
+        const error = document.getElementById("airgap-error");
+        const stats = document.getElementById("airgap-stats");
+        const bmax = Number(airgapFields.bmax.value);
+        const lg = Number(airgapFields.lg.value) / 1000;
+        if (!Number.isFinite(bmax) || bmax <= 0 ||
+            !Number.isFinite(lg) || lg < 0.00005 || lg > 0.0005) {
+          error.textContent = "Enter a positive Bmax and a gap length from 0.05 to 0.5 mm.";
+          error.classList.add("visible");
+          stats.replaceChildren();
+          return;
+        }
+
+        const gapEnergy = model.peakPrimary ** 2 * model.inductance / 2;
+        const coreArea = 2 * mu0 * gapEnergy / (lg * bmax ** 2);
+        const requiredTurns = Math.ceil(Math.sqrt(model.inductance * lg / (mu0 * coreArea)));
+        if (![gapEnergy, coreArea, coreArea * 1e6, requiredTurns].every(Number.isFinite)) {
+          error.textContent = "These inputs produce a value outside the calculator's numeric range.";
+          error.classList.add("visible");
+          stats.replaceChildren();
+          return;
+        }
+
+        error.textContent = "";
+        error.classList.remove("visible");
+        stats.replaceChildren(
+          setStat("Min core area, Ag", format(coreArea * 1e6, 4), "mm²"),
+          setStat("Gap energy, Egap", format(gapEnergy * 1000, 4), "mJ"),
+          setStat("Required turns", format(requiredTurns, 4), "turns"),
+          setStat("Peak current", format(model.peakPrimary, 4), "A")
+        );
       }
 
       function makeWaveforms(model) {
@@ -1081,6 +1150,7 @@
           fields.inductance.readOnly = proposeL.checked;
           fields.ratio.readOnly = proposeRatio.checked;
           updateSummary(model);
+          updateAirgapSizing(model);
           const waveforms = makeWaveforms(model);
           drawChart(document.getElementById("current-chart"), [
             { data: waveforms.primaryCurrent, color: "#159447" },
@@ -1103,6 +1173,10 @@
           modePill.classList.remove("dcm");
           modePill.classList.add("invalid");
           document.getElementById("result-caption").textContent = "Correct the inputs to refresh the calculations and plots.";
+          document.getElementById("airgap-stats").replaceChildren();
+          const airgapError = document.getElementById("airgap-error");
+          airgapError.textContent = "Enter valid flyback inputs to calculate the stored energy used for sizing.";
+          airgapError.classList.add("visible");
           for (const canvas of document.querySelectorAll("canvas")) {
             const context = canvas.getContext("2d");
             context.setTransform(1, 0, 0, 1, 0, 0);
@@ -1121,6 +1195,10 @@
           if (element === fields.vin) vinValue.value = `${format(Number(fields.vin.value))} V`;
           render();
         });
+        element.addEventListener("change", render);
+      }
+      for (const element of Object.values(airgapFields)) {
+        element.addEventListener("input", render);
         element.addEventListener("change", render);
       }
       window.addEventListener("resize", render);
