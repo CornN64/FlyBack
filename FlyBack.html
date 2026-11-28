@@ -782,11 +782,11 @@
           <p class="chart-subtitle">Uses the primary magnetizing inductance from Design inputs and calculated peak primary current, together with Bmax and gap length, to calculate gap Area.</p>
           <div class="airgap-inputs">
             <div class="field">
-              <label for="airgap-bmax">Bmax flux density</label>
+              <label for="airgap-bmax">Maximum core flux density</label>
               <div class="field-unit"><input id="airgap-bmax" type="number" step="any" min="0" value="0.25"><span>T</span></div>
             </div>
             <div class="field">
-              <label for="airgap-lg">Gap length, Lg</label>
+              <label for="airgap-lg">Gap length</label>
               <div class="field-unit"><input id="airgap-lg" type="number" step="any" min="0.05" max="0.5" value="0.3"><span>mm</span></div>
             </div>
           </div>
@@ -989,8 +989,8 @@
         error.textContent = "";
         error.classList.remove("visible");
         stats.replaceChildren(
-          setStat("Min core area, Ag", format(coreArea * 1e6, 4), "mm²"),
-          setStat("Gap energy, Egap", format(gapEnergy * 1000, 4), "mJ"),
+          setStat("Minimum core area", format(coreArea * 1e6, 4), "mm²"),
+          setStat("Stored gap energy", format(gapEnergy * 1000, 4), "mJ"),
           setStat("Required turns", format(requiredTurns, 4), "turns"),
           setStat("Peak current", format(model.peakPrimary, 4), "A")
         );
