@@ -343,6 +343,10 @@
       margin-bottom: 14px;
     }
 
+    .airgap-sizing .stats {
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+    }
+
     .stat {
       min-width: 0;
       padding: 13px 14px;
@@ -471,6 +475,7 @@
     @media (max-width: 900px) {
       .layout { grid-template-columns: 310px minmax(0, 1fr); gap: 15px; }
       .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .airgap-sizing .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .hero { gap: 15px; padding: 23px; }
     }
 
@@ -979,7 +984,8 @@
         const gapEnergy = model.peakPrimary ** 2 * model.inductance / 2;
         const coreArea = 2 * mu0 * gapEnergy / (lg * bmax ** 2);
         const requiredTurns = Math.ceil(Math.sqrt(model.inductance * lg / (mu0 * coreArea)));
-        if (![gapEnergy, coreArea, coreArea * 1e6, requiredTurns].every(Number.isFinite)) {
+        const alValue = model.inductance / (requiredTurns * requiredTurns);
+        if (![gapEnergy, coreArea, coreArea * 1e6, requiredTurns, alValue].every(Number.isFinite)) {
           error.textContent = "These inputs produce a value outside the calculator's numeric range.";
           error.classList.add("visible");
           stats.replaceChildren();
@@ -990,6 +996,7 @@
         error.classList.remove("visible");
         stats.replaceChildren(
           setStat("Minimum core area", format(coreArea * 1e6, 4), "mm²"),
+          setStat("Al value", format(alValue * 1e9, 4), "nH/turn²"),
           setStat("Stored gap energy", format(gapEnergy * 1000, 4), "mJ"),
           setStat("Required turns", format(requiredTurns, 4), "turns"),
           setStat("Peak current", format(model.peakPrimary, 4), "A")
