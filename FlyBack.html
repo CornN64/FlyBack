@@ -12,8 +12,8 @@
       --line: #dce4ef;
       --panel: #fff;
       --page: #f3f6fb;
-      --blue: #2563eb;
-      --blue-dark: #1747ad;
+      --blue: #1d4ed8;
+      --blue-dark: #1e3a8a;
       --green: #0e9f6e;
       --orange: #e87926;
       --red: #d84a4a;
@@ -27,6 +27,36 @@
       background: var(--page);
       color: var(--ink);
       line-height: 1.45;
+    }
+
+    /* Skip link for keyboard navigation */
+    .skip-link {
+      position: absolute;
+      top: -9999px;
+      left: 9999px;
+      padding: 8px 16px;
+      background: var(--blue);
+      color: white;
+      font-weight: 600;
+      text-decoration: none;
+      border-radius: 4px;
+      transition: top 0.3s;
+    }
+
+    .skip-link:focus {
+      top: 0;
+      left: 0;
+      z-index: 100;
+    }
+
+    /* Input validation styles */
+    .field input:invalid:not(:placeholder-shown) {
+      border-color: #ef4444;
+      box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.15);
+    }
+
+    .field input:invalid:not(:placeholder-shown):focus {
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
     }
 
     button, input { font: inherit; }
@@ -501,6 +531,7 @@
 </head>
 <body>
   <main class="page">
+    <a href="#results-heading" class="skip-link">Skip to results</a>
     <div class="topline">
       <div class="brand"><span class="brand-mark" aria-hidden="true">↗</span> Power electronics tools</div>
       <span>Flyback converter · idealized steady-state model</span>
@@ -735,7 +766,6 @@
             <label for="ratio">Primary(N1) / secondary(N2) turns</label>
             <input id="ratio" name="ratio" type="number" step="any" min="0" value="2.0">
           </div>
-          <button class="primary-button" type="submit">Calculate waveforms</button>
           <p id="form-error" class="form-error" role="alert"></p>
         </form>
         <p class="model-note">Proposed values place the converter at the continuous/discontinuous boundary at the average input voltage, with a 50% duty cycle.</p>
@@ -1192,10 +1222,6 @@
         }
       }
 
-      document.getElementById("design-form").addEventListener("submit", event => {
-        event.preventDefault();
-        render();
-      });
       for (const element of [...Object.values(fields), proposeL, proposeRatio]) {
         element.addEventListener("input", () => {
           if (element === fields.vinMin || element === fields.vinMax) syncVinSlider();
@@ -1208,7 +1234,12 @@
         element.addEventListener("input", render);
         element.addEventListener("change", render);
       }
-      window.addEventListener("resize", render);
+      // Debounced resize handler for better performance
+      let resizeTimeout;
+      window.addEventListener("resize", () => {
+        clearTimeout(resizeTimeout);
+        resizeTimeout = setTimeout(render, 100);
+      });
       syncVinSlider();
       render();
     })();
