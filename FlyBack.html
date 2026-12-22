@@ -311,6 +311,27 @@
     .primary-button:hover { background: var(--blue-dark); }
     .primary-button:active { transform: translateY(1px); }
 
+    .test-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .secondary-button {
+      min-height: 39px;
+      border: 1px solid #cbd6e5;
+      border-radius: 9px;
+      background: #fff;
+      color: #43536e;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .secondary-button:hover {
+      border-color: var(--blue);
+      color: var(--blue-dark);
+    }
+
     .form-error {
       display: none;
       margin: 12px 0 0;
@@ -766,6 +787,10 @@
             <label for="ratio">Primary(N1) / secondary(N2) turns</label>
             <input id="ratio" name="ratio" type="number" step="any" min="0" value="2.0">
           </div>
+          <div class="test-actions" style="margin-top:12px">
+            <button id="reset-button" class="secondary-button" type="button">Reset</button>
+            <button id="export-button" class="secondary-button" type="button">Export CSV</button>
+          </div>
           <p id="form-error" class="form-error" role="alert"></p>
         </form>
         <p class="model-note">Proposed values place the converter at the continuous/discontinuous boundary at the average input voltage, with a 50% duty cycle.</p>
@@ -895,6 +920,35 @@
       const readInputs = () => Object.fromEntries(
         Object.entries(fields).map(([name, element]) => [name, Number(element.value)])
       );
+      const defaults = {
+        vinMin: 22,
+        vinMax: 32,
+        vin: 28,
+        vout: 12,
+        iout: 1,
+        frequency: 200,
+        inductance: 1,
+        ratio: 2,
+        proposeL: true,
+        proposeRatio: true,
+        bmax: 0.25,
+        lg: 0.3
+      };
+
+      try {
+        const saved = JSON.parse(localStorage.getItem("flyback-design") || "null");
+        if (saved && typeof saved === "object") {
+          for (const [name, element] of Object.entries(fields)) {
+            if (typeof saved[name] === "number" && Number.isFinite(saved[name])) element.value = String(saved[name]);
+          }
+          if (typeof saved.proposeL === "boolean") proposeL.checked = saved.proposeL;
+          if (typeof saved.proposeRatio === "boolean") proposeRatio.checked = saved.proposeRatio;
+          if (typeof saved.bmax === "number" && Number.isFinite(saved.bmax)) airgapFields.bmax.value = String(saved.bmax);
+          if (typeof saved.lg === "number" && Number.isFinite(saved.lg)) airgapFields.lg.value = String(saved.lg);
+        }
+      } catch (_) {
+        // Ignore unavailable or malformed browser storage.
+      }
 
       function getDesign(input) {
         const required = ["vinMin", "vinMax", "vin", "vout", "iout", "frequency"];
@@ -947,10 +1001,13 @@
           peakPrimary = Math.sqrt(2 * transferPower / (inductance * frequencyHz));
           dutyOn = inductance * frequencyHz * peakPrimary / input.vin;
           dutyOff = inductance * frequencyHz * peakPrimary / reflectedVoltage;
+          if (dutyOn + dutyOff > 1 + 1e-10) {
+            throw new Error("DCM duty intervals exceed one switching period. Reduce load or adjust inductance.");
+          }
           minPrimary = 0;
           ripple = peakPrimary;
         }
-        const peakSecondary = peakPrimary * turnsRatio;
+        const peakSecondary = peakPrimary / turnsRatio;
         return {
           ...input, averageVin, outputTransferVoltage, transferPower, frequencyHz,
           inductance, turnsRatio, reflectedVoltage, dutyOn, dutyOff, peakPrimary,
@@ -1061,7 +1118,7 @@
             const magnetizing = model.mode === "CCM"
               ? model.peakPrimary - (model.peakPrimary - model.minPrimary) * fraction
               : model.peakPrimary * (1 - fraction);
-            is = Math.max(0, magnetizing * model.turnsRatio);
+            is = Math.max(0, magnetizing / model.turnsRatio);
             vPrimary = -model.reflectedVoltage;
             vSecondary = model.outputTransferVoltage;
             vds = model.switchVoltage;
@@ -1188,6 +1245,17 @@
           fields.ratio.readOnly = proposeRatio.checked;
           updateSummary(model);
           updateAirgapSizing(model);
+          try {
+            localStorage.setItem("flyback-design", JSON.stringify({
+              ...readInputs(),
+              proposeL: proposeL.checked,
+              proposeRatio: proposeRatio.checked,
+              bmax: Number(airgapFields.bmax.value),
+              lg: Number(airgapFields.lg.value)
+            }));
+          } catch (_) {
+            // Storage is optional; calculations remain usable without it.
+          }
           const waveforms = makeWaveforms(model);
           drawChart(document.getElementById("current-chart"), [
             { data: waveforms.primaryCurrent, color: "#159447" },
@@ -1234,6 +1302,45 @@
         element.addEventListener("input", render);
         element.addEventListener("change", render);
       }
+      document.getElementById("design-form").addEventListener("submit", event => event.preventDefault());
+      document.getElementById("reset-button").addEventListener("click", () => {
+        for (const [name, element] of Object.entries(fields)) {
+          if (Object.prototype.hasOwnProperty.call(defaults, name)) element.value = String(defaults[name]);
+        }
+        proposeL.checked = defaults.proposeL;
+        proposeRatio.checked = defaults.proposeRatio;
+        airgapFields.bmax.value = String(defaults.bmax);
+        airgapFields.lg.value = String(defaults.lg);
+        syncVinSlider();
+        render();
+      });
+      document.getElementById("export-button").addEventListener("click", () => {
+        try {
+          const model = getDesign(readInputs());
+          const rows = [
+            ["Parameter", "Value", "Unit"],
+            ["Mode", model.mode, ""],
+            ["Duty cycle", (model.dutyOn * 100).toFixed(3), "%"],
+            ["Primary inductance", (model.inductance * 1000).toFixed(6), "mH"],
+            ["Turns ratio N1/N2", model.turnsRatio.toFixed(6), ""],
+            ["Peak primary current", model.peakPrimary.toFixed(6), "A"],
+            ["Peak secondary current", model.peakSecondary.toFixed(6), "A"],
+            ["Switch off voltage", model.switchVoltage.toFixed(3), "V"],
+            ["Worst-case switch voltage", model.maxSwitchVoltage.toFixed(3), "V"],
+            ["Output power", model.outputPower.toFixed(3), "W"]
+          ];
+          const csv = rows.map(row => row.map(value => `"${String(value).replace(/"/g, '""')}"`).join(",")).join("\r\n");
+          const url = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
+          const link = document.createElement("a");
+          link.href = url;
+          link.download = "flyback-results.csv";
+          link.click();
+          URL.revokeObjectURL(url);
+        } catch (_) {
+          formError.textContent = "Correct the inputs before exporting results.";
+          formError.classList.add("visible");
+        }
+      });
       // Debounced resize handler for better performance
       let resizeTimeout;
       window.addEventListener("resize", () => {
