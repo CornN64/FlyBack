@@ -295,27 +295,7 @@
       accent-color: var(--blue);
     }
 
-    .primary-button {
-      width: 100%;
-      min-height: 43px;
-      margin-top: 17px;
-      border: 0;
-      border-radius: 9px;
-      background: var(--blue);
-      color: white;
-      font-weight: 750;
-      cursor: pointer;
-      transition: background .15s, transform .15s;
-    }
-
-    .primary-button:hover { background: var(--blue-dark); }
-    .primary-button:active { transform: translateY(1px); }
-
-    .test-actions {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-    }
+    .form-actions { display: grid; }
 
     .secondary-button {
       min-height: 39px;
@@ -395,7 +375,7 @@
     }
 
     .airgap-sizing .stats {
-      grid-template-columns: repeat(5, minmax(0, 1fr));
+      grid-template-columns: repeat(3, minmax(0, 1fr));
     }
 
     .stat {
@@ -588,7 +568,7 @@
           </marker>
           <marker id="fc-yell" markerWidth="12" markerHeight="12"
                   refX="10" refY="6" orient="auto">
-            <path d="M0 0 L12 6 L0 12 Z" fill="#e0e000"/>
+            <path d="M0 0 L12 6 L0 12 Z" fill="#a67c00"/>
           </marker>
           <marker id="fc-gray" markerWidth="12" markerHeight="12"
                   refX="10" refY="6" orient="auto">
@@ -596,7 +576,7 @@
           </marker>
           <marker id="fc-teal" markerWidth="12" markerHeight="12"
                   refX="10" refY="6" orient="auto">
-            <path d="M0 0 L12 6 L0 12 Z" fill="#00e0e0"/>
+            <path d="M0 0 L12 6 L0 12 Z" fill="#0b8f9c"/>
           </marker>
           <marker id="fc-red" markerWidth="12" markerHeight="12"
                   refX="10" refY="6" orient="auto">
@@ -715,9 +695,9 @@
         </g>
 
         <g fill="none" stroke-width="4.5">
-          <path d="M75 405 V240" stroke="#e0e000" marker-end="url(#fc-yell)"/>
+          <path d="M75 405 V240" stroke="#a67c00" marker-end="url(#fc-yell)"/>
           <path d="M430 355 V230" stroke="#2455ed" marker-end="url(#fc-blue)"/>
-          <path d="M735 355 V230" stroke="#00e0e0" marker-end="url(#fc-teal)"/>
+          <path d="M735 355 V230" stroke="#0b8f9c" marker-end="url(#fc-teal)"/>
           <path d="M1140 405 V240" stroke="#777" marker-end="url(#fc-gray)"/>
           <path d="M610 510 V425" stroke="#e03737" marker-end="url(#fc-red)"/>
         </g>
@@ -780,15 +760,14 @@
           <label class="proposal"><input id="propose-l" type="checkbox" checked> Propose primary inductance</label>
           <div class="field">
             <label for="inductance">Primary magnetizing inductance, L</label>
-            <div class="field-unit"><input id="inductance" name="inductance" type="number" step="any" min="0" value="1.00"><span>mH</span></div>
+            <div class="field-unit"><input id="inductance" name="inductance" type="number" step="any" min="0" value="1000"><span>µH</span></div>
           </div>
           <label class="proposal" style="margin-top:13px"><input id="propose-ratio" type="checkbox" checked> Propose turns ratio</label>
           <div class="field">
             <label for="ratio">Primary(N1) / secondary(N2) turns</label>
             <input id="ratio" name="ratio" type="number" step="any" min="0" value="2.0">
           </div>
-          <div class="test-actions" style="margin-top:12px">
-            <button id="reset-button" class="secondary-button" type="button">Reset</button>
+          <div class="form-actions" style="margin-top:12px">
             <button id="export-button" class="secondary-button" type="button">Export CSV</button>
           </div>
           <p id="form-error" class="form-error" role="alert"></p>
@@ -810,7 +789,7 @@
           <article class="chart-card">
             <h3 class="chart-title">Switch and secondary currents</h3>
             <p class="chart-subtitle">Primary and secondary currents</p>
-            <canvas id="current-chart" aria-label="Primary and secondary current waveforms"></canvas>
+            <canvas id="current-chart" role="img" aria-label="Primary and secondary current waveforms"></canvas>
             <div class="legend">
               <span class="legend-item"><i class="legend-line" style="--legend-color:#159447"></i>Primary switch current</span>
               <span class="legend-item"><i class="legend-line" style="--legend-color:#d000c7"></i>Secondary diode current</span>
@@ -819,19 +798,19 @@
           <article class="chart-card">
             <h3 class="chart-title">Switch drain-source voltage</h3>
             <p class="chart-subtitle">Ideal switch; no leakage-inductance spikes</p>
-            <canvas id="switch-chart" aria-label="MOSFET drain-source voltage waveform"></canvas>
+            <canvas id="switch-chart" role="img" aria-label="MOSFET drain-source voltage waveform"></canvas>
             <div class="legend">
               <span class="legend-item"><i class="legend-line" style="--legend-color:#e03737"></i>Vds</span>
-              <span class="legend-item"><i class="legend-line" style="--legend-color:#e0e000"></i>Vin reference</span>
+              <span class="legend-item"><i class="legend-line" style="--legend-color:#a67c00"></i>Vin reference</span>
             </div>
           </article>
           <article class="chart-card wide">
             <h3 class="chart-title">Winding voltages</h3>
             <p class="chart-subtitle">Primary and secondary winding voltages use independent vertical scales</p>
-            <canvas id="winding-chart" aria-label="Primary and secondary winding voltage waveforms"></canvas>
+            <canvas id="winding-chart" role="img" aria-label="Primary and secondary winding voltage waveforms"></canvas>
             <div class="legend">
               <span class="legend-item"><i class="legend-line" style="--legend-color:#2455ed"></i>Primary winding voltage</span>
-              <span class="legend-item"><i class="legend-line" style="--legend-color:#00e0e0"></i>Secondary winding voltage</span>
+              <span class="legend-item"><i class="legend-line" style="--legend-color:#0b8f9c"></i>Secondary winding voltage</span>
               <span class="legend-item"><i class="legend-line" style="--legend-color:#777"></i>Zero reference</span>
             </div>
           </article>
@@ -839,7 +818,7 @@
 
         <section class="panel airgap-sizing" aria-labelledby="airgap-heading">
           <h3 id="airgap-heading">Magnetic air-gap sizing</h3>
-          <p class="chart-subtitle">Uses the primary magnetizing inductance from Design inputs and calculated peak primary current, together with Bmax and gap length, to calculate gap Area.</p>
+          <p class="chart-subtitle">Uses the primary magnetizing inductance and turns ratio from Design inputs and the worst-case peak primary current (at input minimum), together with Bmax and gap length, to calculate gap area and turns.</p>
           <div class="airgap-inputs">
             <div class="field">
               <label for="airgap-bmax">Maximum core flux density</label>
@@ -861,6 +840,8 @@
             <div class="equation">Lproposal = Vin,avg² / [8 (Vout + Vf) Iout f]</div>
             <div class="equation">DCCM = Vref / (Vin + Vref), Vref = (Vout + Vf) N1/N2</div>
             <div class="equation">ΔI = Vin D / (L f), Vds,off = Vin + Vref</div>
+            <div class="equation">Irms = √[D (Ipk² + Ipk Imin + Imin²) / 3], D = conduction interval of each winding</div>
+            <div class="equation">Vdiode,rev = Vout + Vin,max / (N1/N2)</div>
           </div>
           <p class="assumptions">Uses Vf = 0.7 V, an ideal switch, no leakage inductance, and lossless magnetic coupling. The estimated input power includes the output-diode drop; real hardware has additional core/switch losses and voltage spikes.</p>
         </section>
@@ -896,7 +877,8 @@
         if (!Number.isFinite(value)) return "—";
         return new Intl.NumberFormat("en-US", { maximumSignificantDigits: digits }).format(value);
       };
-      function syncVinSlider() {
+      // Set the limits before the value: a range input clamps its value to the current limits.
+      function syncVinSlider(requested = Number(fields.vin.value)) {
         const min = Number(fields.vinMin.value);
         const max = Number(fields.vinMax.value);
         const validRange = Number.isFinite(min) && Number.isFinite(max) && min > 0 && max >= min;
@@ -910,8 +892,7 @@
 
         fields.vin.min = String(min);
         fields.vin.max = String(max);
-        const current = Number(fields.vin.value);
-        const value = Math.min(max, Math.max(min, Number.isFinite(current) ? current : min));
+        const value = Math.min(max, Math.max(min, Number.isFinite(requested) ? requested : min));
         fields.vin.value = String(value);
         vinValue.value = `${format(value)} V`;
         vinMinLabel.textContent = `${format(min)} V`;
@@ -920,27 +901,18 @@
       const readInputs = () => Object.fromEntries(
         Object.entries(fields).map(([name, element]) => [name, Number(element.value)])
       );
-      const defaults = {
-        vinMin: 22,
-        vinMax: 32,
-        vin: 28,
-        vout: 12,
-        iout: 1,
-        frequency: 200,
-        inductance: 1,
-        ratio: 2,
-        proposeL: true,
-        proposeRatio: true,
-        bmax: 0.25,
-        lg: 0.3
-      };
-
+      let initialVin = Number(fields.vin.value);
       try {
         const saved = JSON.parse(localStorage.getItem("flyback-design") || "null");
         if (saved && typeof saved === "object") {
           for (const [name, element] of Object.entries(fields)) {
             if (typeof saved[name] === "number" && Number.isFinite(saved[name])) element.value = String(saved[name]);
           }
+          // The field shows µH, but designs are stored in mH so earlier saves still load correctly.
+          if (typeof saved.inductance === "number" && Number.isFinite(saved.inductance)) {
+            fields.inductance.value = String(Number((saved.inductance * 1000).toPrecision(12)));
+          }
+          if (typeof saved.vin === "number" && Number.isFinite(saved.vin)) initialVin = saved.vin;
           if (typeof saved.proposeL === "boolean") proposeL.checked = saved.proposeL;
           if (typeof saved.proposeRatio === "boolean") proposeRatio.checked = saved.proposeRatio;
           if (typeof saved.bmax === "number" && Number.isFinite(saved.bmax)) airgapFields.bmax.value = String(saved.bmax);
@@ -971,7 +943,7 @@
         const frequencyHz = input.frequency * 1000;
         const inductance = proposeL.checked
           ? averageVin ** 2 / (8 * transferPower * frequencyHz)
-          : input.inductance / 1000;
+          : input.inductance / 1e6;
         const turnsRatio = proposeRatio.checked
           ? averageVin / outputTransferVoltage
           : input.ratio;
@@ -1008,10 +980,17 @@
           ripple = peakPrimary;
         }
         const peakSecondary = peakPrimary / turnsRatio;
+        // RMS of a trapezoidal current that flows for a fraction `duty` of the period.
+        const trapezoidRms = duty => Math.sqrt(
+          duty * (peakPrimary ** 2 + peakPrimary * minPrimary + minPrimary ** 2) / 3
+        );
         return {
           ...input, averageVin, outputTransferVoltage, transferPower, frequencyHz,
           inductance, turnsRatio, reflectedVoltage, dutyOn, dutyOff, peakPrimary,
           minPrimary, peakSecondary, ripple, mode,
+          rmsPrimary: trapezoidRms(dutyOn),
+          rmsSecondary: trapezoidRms(dutyOff) / turnsRatio,
+          diodeReverseVoltage: input.vout + input.vinMax / turnsRatio,
           outputPower: input.vout * input.iout,
           switchVoltage: input.vin + reflectedVoltage,
           maxSwitchVoltage: input.vinMax + reflectedVoltage
@@ -1041,11 +1020,14 @@
           setStat("Duty cycle", format(model.dutyOn * 100, 3), "%"),
           setStat("Peak primary current", format(model.peakPrimary), "A"),
           setStat("Peak secondary current", format(model.peakSecondary), "A"),
+          setStat("Primary RMS current", format(model.rmsPrimary), "A"),
+          setStat("Secondary RMS current", format(model.rmsSecondary), "A"),
           setStat("Current ripple", format(model.ripple,3), "A p-p"),
           setStat("Switch voltage, off", format(model.switchVoltage), "V"),
           setStat("Worst-case Vds", format(model.maxSwitchVoltage), "V @ Vin max"),
+          setStat("Diode reverse voltage", format(model.diodeReverseVoltage), "V @ Vin max"),
           setStat("Output power", format(model.outputPower), "W"),
-          setStat("Secondary L", format(1000*model.inductance / (model.turnsRatio * model.turnsRatio)), "mH")
+          setStat("Secondary L", format(1e6 * model.inductance / (model.turnsRatio * model.turnsRatio)), "µH")
         );
         const modePill = document.getElementById("mode-pill");
         modePill.textContent = model.mode === "CCM" ? "Continuous mode" : "Discontinuous mode";
@@ -1055,25 +1037,35 @@
           `Waveforms over one switching period at Vin = ${format(model.vin)} V · f = ${format(model.frequency)} kHz`;
       }
 
-      function updateAirgapSizing(model) {
-        const error = document.getElementById("airgap-error");
-        const stats = document.getElementById("airgap-stats");
+      function getAirgapSizing(model) {
         const bmax = Number(airgapFields.bmax.value);
         const lg = Number(airgapFields.lg.value) / 1000;
         if (!Number.isFinite(bmax) || bmax <= 0 ||
             !Number.isFinite(lg) || lg < 0.00005 || lg > 0.0005) {
-          error.textContent = "Enter a positive Bmax and a gap length from 0.05 to 0.5 mm.";
-          error.classList.add("visible");
-          stats.replaceChildren();
-          return;
+          throw new Error("Enter a positive Bmax and a gap length from 0.05 to 0.5 mm.");
         }
 
-        const gapEnergy = model.peakPrimary ** 2 * model.inductance / 2;
+        // Peak primary current is highest at minimum input voltage, whatever the waveform slider shows.
+        const peakCurrent = getDesign({ ...readInputs(), vin: model.vinMin }).peakPrimary;
+        const gapEnergy = peakCurrent ** 2 * model.inductance / 2;
         const coreArea = 2 * mu0 * gapEnergy / (lg * bmax ** 2);
         const requiredTurns = Math.ceil(Math.sqrt(model.inductance * lg / (mu0 * coreArea)));
+        const secondaryTurns = Math.max(1, Math.round(requiredTurns / model.turnsRatio));
         const alValue = model.inductance / (requiredTurns * requiredTurns);
-        if (![gapEnergy, coreArea, coreArea * 1e6, requiredTurns, alValue].every(Number.isFinite)) {
-          error.textContent = "These inputs produce a value outside the calculator's numeric range.";
+        if (![gapEnergy, coreArea, coreArea * 1e6, requiredTurns, secondaryTurns, alValue].every(Number.isFinite)) {
+          throw new Error("These inputs produce a value outside the calculator's numeric range.");
+        }
+        return { bmax, lg, peakCurrent, gapEnergy, coreArea, requiredTurns, secondaryTurns, alValue };
+      }
+
+      function updateAirgapSizing(model) {
+        const error = document.getElementById("airgap-error");
+        const stats = document.getElementById("airgap-stats");
+        let sizing;
+        try {
+          sizing = getAirgapSizing(model);
+        } catch (sizingError) {
+          error.textContent = sizingError.message;
           error.classList.add("visible");
           stats.replaceChildren();
           return;
@@ -1082,11 +1074,13 @@
         error.textContent = "";
         error.classList.remove("visible");
         stats.replaceChildren(
-          setStat("Minimum core area", format(coreArea * 1e6, 4), "mm²"),
-          setStat("Al value", format(alValue * 1e9, 4), "nH/turn²"),
-          setStat("Stored gap energy", format(gapEnergy * 1000, 4), "mJ"),
-          setStat("Required turns", format(requiredTurns, 4), "turns"),
-          setStat("Peak current", format(model.peakPrimary, 4), "A")
+          setStat("Minimum core area", format(sizing.coreArea * 1e6, 4), "mm²"),
+          setStat("Al value", format(sizing.alValue * 1e9, 4), "nH/turn²"),
+          setStat("Stored gap energy", format(sizing.gapEnergy * 1000, 4), "mJ"),
+          setStat("Primary turns", format(sizing.requiredTurns, 4), "turns"),
+          setStat("Secondary turns", format(sizing.secondaryTurns, 4),
+            `turns (N1/N2 = ${format(sizing.requiredTurns / sizing.secondaryTurns)})`),
+          setStat("Worst-case peak current", format(sizing.peakCurrent, 4), "A @ Vin min")
         );
       }
 
@@ -1147,30 +1141,39 @@
         const padding = { top: 12, right: hasRightAxis ? 49 : 12, bottom: 30, left: 49 };
         const plotWidth = width - padding.left - padding.right;
         const plotHeight = height - padding.top - padding.bottom;
-        const bounds = values => {
-          let min = Math.min(0, ...values);
-          let max = Math.max(0, ...values);
-          if (min === max) { min -= 1; max += 1; }
-          const magnitude = 10 ** Math.floor(Math.log10(max - min || 1));
-          const interval = magnitude / 2;
-          min = Math.floor(min / interval) * interval;
-          max = Math.ceil(max / interval) * interval;
-          if (max <= min) max = min + 1;
-          return { min, max };
+        // Round step per division, with zero on the same gridline of both axes.
+        const roundUp = step => {
+          const magnitude = 10 ** Math.floor(Math.log10(step));
+          const multiple = [1, 1.5, 2, 2.5, 3, 4, 5, 6, 8].find(m => m * magnitude >= step * (1 - 1e-9));
+          return (multiple || 10) * magnitude;
         };
-        const leftValues = series.filter(item => item.scale !== "right").flatMap(item => item.data.map(point => point[1]));
-        const rightValues = series.filter(item => item.scale === "right").flatMap(item => item.data.map(point => point[1]));
-        const left = bounds(leftValues);
-        const right = hasRightAxis ? bounds(rightValues) : left;
-        if (options.min !== undefined) left.min = options.min;
-        if (options.max !== undefined) left.max = options.max;
+        const extents = ["left", "right"]
+          .map(side => series.filter(item => (item.scale || "left") === side))
+          .filter(items => items.length)
+          .map(items => {
+            const values = items.flatMap(item => item.data.map(point => point[1]));
+            return { low: -Math.min(0, ...values), high: Math.max(0, ...values) };
+          });
+        let best;
+        for (const below of extents.some(({ low }) => low > 0) ? [1, 2, 3] : [0]) {
+          const steps = extents.map(({ low, high }) =>
+            roundUp(Math.max(below ? low / below : 0, high / (4 - below)) || 1));
+          const waste = steps.reduce((sum, step, i) => sum + step / (extents[i].low + extents[i].high || 1), 0);
+          if (!best || waste < best.waste) best = { below, steps, waste };
+        }
+        const [left, right = left] = best.steps.map(step => ({ min: -best.below * step, max: (4 - best.below) * step }));
+        const tickValue = (axis, tick) => {
+          const span = axis.max - axis.min;
+          const value = axis.min + span * tick / 4;
+          return Math.abs(value) < span * 1e-9 ? 0 : value;
+        };
 
         context.clearRect(0, 0, width, height);
         context.font = "10px system-ui, sans-serif";
         context.textBaseline = "middle";
         context.lineWidth = 1;
         for (let tick = 0; tick <= 4; tick++) {
-          const value = left.min + (left.max - left.min) * tick / 4;
+          const value = tickValue(left, tick);
           const y = padding.top + plotHeight * (1 - tick / 4);
           context.strokeStyle = "#e9eef5";
           context.beginPath();
@@ -1202,7 +1205,7 @@
         context.restore();
         if (hasRightAxis) {
           for (let tick = 0; tick <= 4; tick++) {
-            const value = right.min + (right.max - right.min) * tick / 4;
+            const value = tickValue(right, tick);
             const y = padding.top + plotHeight * (1 - tick / 4);
             context.fillStyle = "#738198";
             context.textAlign = "left";
@@ -1215,6 +1218,15 @@
           context.textAlign = "center";
           context.fillText(options.rightLabel || yLabel, 0, 0);
           context.restore();
+        }
+
+        if (options.zeroLine) {
+          const y = padding.top + left.max / (left.max - left.min) * plotHeight;
+          context.strokeStyle = options.zeroLine;
+          context.beginPath();
+          context.moveTo(padding.left, y);
+          context.lineTo(width - padding.right, y);
+          context.stroke();
         }
 
         for (const item of series) {
@@ -1238,16 +1250,18 @@
         try {
           formError.textContent = "";
           formError.classList.remove("visible");
-          const model = getDesign(readInputs());
-          fields.inductance.value = (model.inductance * 1000).toPrecision(5).replace(/\.?0+$/, "");
-          fields.ratio.value = model.turnsRatio.toPrecision(5).replace(/\.?0+$/, "");
           fields.inductance.readOnly = proposeL.checked;
           fields.ratio.readOnly = proposeRatio.checked;
+          const model = getDesign(readInputs());
+          // Only write proposed values; rewriting a manual entry would disrupt typing.
+          if (proposeL.checked) fields.inductance.value = String(Number((model.inductance * 1e6).toPrecision(5)));
+          if (proposeRatio.checked) fields.ratio.value = String(Number(model.turnsRatio.toPrecision(5)));
           updateSummary(model);
           updateAirgapSizing(model);
           try {
             localStorage.setItem("flyback-design", JSON.stringify({
               ...readInputs(),
+              inductance: Number(fields.inductance.value) / 1000,
               proposeL: proposeL.checked,
               proposeRatio: proposeRatio.checked,
               bmax: Number(airgapFields.bmax.value),
@@ -1260,15 +1274,15 @@
           drawChart(document.getElementById("current-chart"), [
             { data: waveforms.primaryCurrent, color: "#159447" },
             { data: waveforms.secondaryCurrent, color: "#d000c7", scale: "right" }
-          ], "Current (A)", { min: 0, leftLabel: "Primary (A)", rightLabel: "Secondary (A)" });
+          ], "Current (A)", { leftLabel: "Primary (A)", rightLabel: "Secondary (A)" });
           drawChart(document.getElementById("switch-chart"), [
             { data: waveforms.switchVoltage, color: "#e03737" },
-            { data: waveforms.vinReference, color: "#e0e000" }
-          ], "Voltage (V)", { min: 0 });
+            { data: waveforms.vinReference, color: "#a67c00" }
+          ], "Voltage (V)");
           drawChart(document.getElementById("winding-chart"), [
             { data: waveforms.primaryVoltage, color: "#2455ed" },
-            { data: waveforms.secondaryVoltage, color: "#00e0e0", scale: "right" }
-          ], "Winding voltage (V)", { leftLabel: "Primary (V)", rightLabel: "Secondary (V)" });
+            { data: waveforms.secondaryVoltage, color: "#0b8f9c", scale: "right" }
+          ], "Winding voltage (V)", { leftLabel: "Primary (V)", rightLabel: "Secondary (V)", zeroLine: "#777" });
         } catch (error) {
           formError.textContent = error.message;
           formError.classList.add("visible");
@@ -1303,34 +1317,49 @@
         element.addEventListener("change", render);
       }
       document.getElementById("design-form").addEventListener("submit", event => event.preventDefault());
-      document.getElementById("reset-button").addEventListener("click", () => {
-        for (const [name, element] of Object.entries(fields)) {
-          if (Object.prototype.hasOwnProperty.call(defaults, name)) element.value = String(defaults[name]);
-        }
-        proposeL.checked = defaults.proposeL;
-        proposeRatio.checked = defaults.proposeRatio;
-        airgapFields.bmax.value = String(defaults.bmax);
-        airgapFields.lg.value = String(defaults.lg);
-        syncVinSlider();
-        render();
-      });
       document.getElementById("export-button").addEventListener("click", () => {
         try {
           const model = getDesign(readInputs());
+          let airgapRows;
+          try {
+            const sizing = getAirgapSizing(model);
+            airgapRows = [
+              ["Maximum core flux density", sizing.bmax, "T"],
+              ["Gap length", Number(airgapFields.lg.value), "mm"],
+              ["Worst-case peak primary current (Vin min)", sizing.peakCurrent.toFixed(6), "A"],
+              ["Stored gap energy", (sizing.gapEnergy * 1000).toFixed(6), "mJ"],
+              ["Minimum core area", (sizing.coreArea * 1e6).toFixed(3), "mm²"],
+              ["Primary turns", sizing.requiredTurns, "turns"],
+              ["Secondary turns", sizing.secondaryTurns, "turns"],
+              ["Al value", (sizing.alValue * 1e9).toFixed(3), "nH/turn²"]
+            ];
+          } catch (sizingError) {
+            airgapRows = [["Air-gap sizing", `Not calculated: ${sizingError.message}`, ""]];
+          }
           const rows = [
             ["Parameter", "Value", "Unit"],
+            ["Input minimum", model.vinMin, "V"],
+            ["Input maximum", model.vinMax, "V"],
+            ["Waveform input voltage", model.vin, "V"],
+            ["Output voltage", model.vout, "V"],
+            ["Output current", model.iout, "A"],
+            ["Switching frequency", model.frequency, "kHz"],
             ["Mode", model.mode, ""],
             ["Duty cycle", (model.dutyOn * 100).toFixed(3), "%"],
-            ["Primary inductance", (model.inductance * 1000).toFixed(6), "mH"],
+            ["Primary inductance", (model.inductance * 1e6).toFixed(3), "µH"],
             ["Turns ratio N1/N2", model.turnsRatio.toFixed(6), ""],
             ["Peak primary current", model.peakPrimary.toFixed(6), "A"],
             ["Peak secondary current", model.peakSecondary.toFixed(6), "A"],
+            ["Primary RMS current", model.rmsPrimary.toFixed(6), "A"],
+            ["Secondary RMS current", model.rmsSecondary.toFixed(6), "A"],
             ["Switch off voltage", model.switchVoltage.toFixed(3), "V"],
             ["Worst-case switch voltage", model.maxSwitchVoltage.toFixed(3), "V"],
-            ["Output power", model.outputPower.toFixed(3), "W"]
+            ["Diode reverse voltage (Vin max)", model.diodeReverseVoltage.toFixed(3), "V"],
+            ["Output power", model.outputPower.toFixed(3), "W"],
+            ...airgapRows
           ];
           const csv = rows.map(row => row.map(value => `"${String(value).replace(/"/g, '""')}"`).join(",")).join("\r\n");
-          const url = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
+          const url = URL.createObjectURL(new Blob(["\uFEFF", csv], { type: "text/csv;charset=utf-8" }));
           const link = document.createElement("a");
           link.href = url;
           link.download = "flyback-results.csv";
@@ -1347,7 +1376,7 @@
         clearTimeout(resizeTimeout);
         resizeTimeout = setTimeout(render, 100);
       });
-      syncVinSlider();
+      syncVinSlider(initialVin);
       render();
     })();
   </script>
